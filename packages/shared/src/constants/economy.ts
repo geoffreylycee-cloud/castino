@@ -13,8 +13,8 @@ export const ECONOMY = {
   FREE_CASE_COOLDOWN_SECONDS: 60,
   /** Mise minimale : 0.10 $ */
   MIN_WAGER: 10,
-  /** Mise maximale : 1 000 000.00 $ */
-  MAX_WAGER: 100_000_000,
+  /** Plafond technique Int32 (aucune limite métier : ~20 000 000 $) */
+  MAX_WAGER: 2_000_000_000,
   /** Total de tickets par caisse (précision 0.001%) */
   CASE_TOTAL_TICKETS: 100_000,
 } as const;

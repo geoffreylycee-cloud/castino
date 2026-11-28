@@ -11,6 +11,7 @@ import {
   type ItemRarity,
 } from '@castino/shared';
 import { prisma } from '../../lib/prisma.js';
+import { atomicDebit } from '../../lib/wallet.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { ensureActiveSeed } from '../fairness/fairness.service.js';
 import { broadcastFeedEvent, emitBalanceUpdate } from '../../socket/hub.js';
@@ -198,6 +199,9 @@ casesRouter.post('/:slug/open', requireAuth, async (req, res) => {
       const multiplier = c.price > 0 ? Math.round((wonItem.value / c.price) * 100) / 100 : 1;
       const profit = wonItem.value - c.price;
 
+      // Débit atomique sécurisé contre les doubles clics / spam
+      await atomicDebit(tx, userId, c.price, true);
+
       const [, updatedUser, bet] = await Promise.all([
         tx.fairnessSeed.update({
           where: { id: seed.id },
@@ -206,10 +210,9 @@ casesRouter.post('/:slug/open', requireAuth, async (req, res) => {
         tx.user.update({
           where: { id: userId },
           data: {
-            balance: { decrement: c.price },
-            totalWagered: { increment: c.price },
             totalWon: { increment: wonItem.value },
           },
+          select: { balance: true },
         }),
         tx.betHistory.create({
           data: {

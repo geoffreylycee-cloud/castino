@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ECONOMY, rollDiceOutcome, type DiceRollResponse } from '@castino/shared';
 import { prisma } from '../../lib/prisma.js';
+import { atomicDebitAndCredit } from '../../lib/wallet.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { consumeFairnessNonce, ensureActiveSeed } from '../fairness/fairness.service.js';
 import { broadcastFeedEvent, emitBalanceUpdate } from '../../socket/hub.js';
@@ -31,11 +32,10 @@ diceRouter.post('/roll', requireAuth, async (req, res) => {
 
     const result = await prisma.$transaction(async (tx) => {
       const [user, seed] = await Promise.all([
-        tx.user.findUnique({ where: { id: userId } }),
+        tx.user.findUnique({ where: { id: userId }, select: { username: true } }),
         ensureActiveSeed(tx, userId),
       ]);
       if (!user) throw new Error('USER_NOT_FOUND');
-      if (user.balance < wager) throw new Error('INSUFFICIENT_BALANCE');
 
       const nonceUsed = seed.nonce;
       const roll = rollDiceOutcome(seed.serverSeed, seed.clientSeed, nonceUsed);
@@ -44,18 +44,12 @@ diceRouter.post('/roll', requireAuth, async (req, res) => {
       const payout = won ? Math.round(wager * multiplier) : 0;
       const profit = payout - wager;
 
-      const [, updatedUser, bet] = await Promise.all([
+      const newBalance = await atomicDebitAndCredit(tx, userId, wager, payout);
+
+      const [, bet] = await Promise.all([
         tx.fairnessSeed.update({
           where: { id: seed.id },
           data: { nonce: { increment: 1 } },
-        }),
-        tx.user.update({
-          where: { id: userId },
-          data: {
-            balance: { increment: profit },
-            totalWagered: { increment: wager },
-            totalWon: { increment: payout },
-          },
         }),
         tx.betHistory.create({
           data: {
@@ -81,7 +75,7 @@ diceRouter.post('/roll', requireAuth, async (req, res) => {
         payout,
         profit,
         nonceUsed,
-        newBalance: updatedUser.balance,
+        newBalance,
       };
     });
 

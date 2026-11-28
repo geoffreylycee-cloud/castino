@@ -9,6 +9,7 @@ import {
   type PlayingCard,
 } from '@castino/shared';
 import { prisma } from '../../lib/prisma.js';
+import { atomicDebitAndCredit } from '../../lib/wallet.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { consumeFairnessNonce } from '../fairness/fairness.service.js';
 import { broadcastFeedEvent, emitBalanceUpdate } from '../../socket/hub.js';
@@ -198,16 +199,7 @@ blackjackRouter.post('/deal', requireAuth, async (req, res) => {
 
       const isFinished = outcome !== 'PLAYING';
       const payout = isFinished ? Math.round(wager * multiplier) : 0;
-      const balanceDelta = isFinished ? payout - wager : -wager;
-
-      const updatedUser = await tx.user.update({
-        where: { id: userId },
-        data: {
-          balance: { increment: balanceDelta },
-          totalWagered: { increment: wager },
-          totalWon: { increment: payout },
-        },
-      });
+      const newBalance = await atomicDebitAndCredit(tx, userId, wager, payout);
 
       const bet = await tx.betHistory.create({
         data: {
@@ -227,8 +219,8 @@ blackjackRouter.post('/deal', requireAuth, async (req, res) => {
       return {
         betId: bet.id,
         state,
-        newBalance: updatedUser.balance,
-        username: updatedUser.username,
+        newBalance,
+        username: user.username,
         payout,
         multiplier,
       };

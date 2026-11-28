@@ -7,6 +7,7 @@ import {
   type MinesActiveGameDTO,
 } from '@castino/shared';
 import { prisma } from '../../lib/prisma.js';
+import { atomicDebit } from '../../lib/wallet.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { consumeFairnessNonce } from '../fairness/fairness.service.js';
 import { broadcastFeedEvent, emitBalanceUpdate } from '../../socket/hub.js';
@@ -95,9 +96,7 @@ minesRouter.post('/start', requireAuth, async (req, res) => {
       });
       if (existing) throw new Error('GAME_ALREADY_ACTIVE');
 
-      const user = await tx.user.findUnique({ where: { id: userId } });
-      if (!user) throw new Error('USER_NOT_FOUND');
-      if (user.balance < wager) throw new Error('INSUFFICIENT_BALANCE');
+      await atomicDebit(tx, userId, wager, true);
 
       const fairness = await consumeFairnessNonce(tx, userId);
       const minePositions = generateMinePositions(
@@ -107,12 +106,9 @@ minesRouter.post('/start', requireAuth, async (req, res) => {
         minesCount
       );
 
-      const updatedUser = await tx.user.update({
+      const updatedUser = await tx.user.findUniqueOrThrow({
         where: { id: userId },
-        data: {
-          balance: { decrement: wager },
-          totalWagered: { increment: wager },
-        },
+        select: { balance: true },
       });
 
       const stored: MinesStoredData = {

@@ -6,6 +6,7 @@ import {
   type RainStatus,
 } from '@castino/shared';
 import { prisma } from '../lib/prisma.js';
+import { atomicDebit } from '../lib/wallet.js';
 import { emitBalanceUpdate, getSocketServer } from './hub.js';
 
 const AUTO_RAIN_INTERVAL_MS = 180_000; // 3 minutes
@@ -142,15 +143,12 @@ class RainEngine {
 
     try {
       const txRes = await prisma.$transaction(async (tx) => {
-        const user = await tx.user.findUnique({ where: { id: userId } });
-        if (!user) throw new Error('USER_NOT_FOUND');
-        if (user.balance < amountCents) throw new Error('INSUFFICIENT_BALANCE');
-
-        const updated = await tx.user.update({
+        await atomicDebit(tx, userId, amountCents, false);
+        const updated = await tx.user.findUniqueOrThrow({
           where: { id: userId },
-          data: { balance: { decrement: amountCents } },
+          select: { username: true, balance: true },
         });
-        return { username: user.username, newBalance: updated.balance };
+        return { username: updated.username, newBalance: updated.balance };
       });
 
       this.potCents = Math.min(500_000_000, this.potCents + amountCents);

@@ -12,6 +12,7 @@ import {
   type ItemRarity,
 } from '@castino/shared';
 import { prisma } from '../lib/prisma.js';
+import { atomicDebit } from '../lib/wallet.js';
 import { broadcastFeedEvent, emitBalanceUpdate, getSocketServer } from './hub.js';
 
 interface LoadedCaseEntry {
@@ -193,19 +194,12 @@ class BattlesEngine {
 
     try {
       const txRes = await prisma.$transaction(async (tx) => {
-        const user = await tx.user.findUnique({ where: { id: userId } });
-        if (!user) throw new Error('USER_NOT_FOUND');
-        if (user.balance < totalCost) throw new Error('INSUFFICIENT_BALANCE');
-
-        const updated = await tx.user.update({
+        await atomicDebit(tx, userId, totalCost, true);
+        const updated = await tx.user.findUniqueOrThrow({
           where: { id: userId },
-          data: {
-            balance: { decrement: totalCost },
-            totalWagered: { increment: totalCost },
-          },
+          select: { username: true, balance: true },
         });
-
-        return { username: user.username, newBalance: updated.balance };
+        return { username: updated.username, newBalance: updated.balance };
       });
 
       const battleId = `btl_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
@@ -304,18 +298,12 @@ class BattlesEngine {
 
     try {
       const txRes = await prisma.$transaction(async (tx) => {
-        const user = await tx.user.findUnique({ where: { id: userId } });
-        if (!user) throw new Error('USER_NOT_FOUND');
-        if (user.balance < battle.totalCost) throw new Error('INSUFFICIENT_BALANCE');
-
-        const updated = await tx.user.update({
+        await atomicDebit(tx, userId, battle.totalCost, true);
+        const updated = await tx.user.findUniqueOrThrow({
           where: { id: userId },
-          data: {
-            balance: { decrement: battle.totalCost },
-            totalWagered: { increment: battle.totalCost },
-          },
+          select: { username: true, balance: true },
         });
-        return { username: user.username, newBalance: updated.balance };
+        return { username: updated.username, newBalance: updated.balance };
       });
 
       targetSlot.userId = userId;

@@ -10,6 +10,7 @@ import {
   type RouletteBetKind,
 } from '@castino/shared';
 import { prisma } from '../lib/prisma.js';
+import { atomicDebit } from '../lib/wallet.js';
 import { broadcastFeedEvent, emitBalanceUpdate, getSocketServer } from './hub.js';
 
 const BETTING_MS = 12000;
@@ -232,16 +233,10 @@ class RouletteEngine {
 
     try {
       const txRes = await prisma.$transaction(async (tx) => {
-        const user = await tx.user.findUnique({ where: { id: userId } });
-        if (!user) throw new Error('USER_NOT_FOUND');
-        if (user.balance < wager) throw new Error('INSUFFICIENT_BALANCE');
-
-        const updatedUser = await tx.user.update({
+        await atomicDebit(tx, userId, wager, true);
+        const updatedUser = await tx.user.findUniqueOrThrow({
           where: { id: userId },
-          data: {
-            balance: { decrement: wager },
-            totalWagered: { increment: wager },
-          },
+          select: { username: true, balance: true },
         });
 
         const bet = await tx.betHistory.create({
@@ -261,7 +256,7 @@ class RouletteEngine {
           },
         });
 
-        return { betId: bet.id, username: user.username, newBalance: updatedUser.balance };
+        return { betId: bet.id, username: updatedUser.username, newBalance: updatedUser.balance };
       });
 
       const liveBet: LiveRouletteBetDTO = {

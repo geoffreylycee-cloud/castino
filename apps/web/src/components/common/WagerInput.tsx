@@ -15,7 +15,7 @@ export const WagerInput: React.FC<WagerInputProps> = ({ wagerCents, onChange, di
   const creditsValue = centsToCredits(wagerCents);
 
   const applyCents = (raw: number) => {
-    const maxAllowed = Math.max(ECONOMY.MIN_WAGER, Math.min(balance || ECONOMY.MAX_WAGER, ECONOMY.MAX_WAGER));
+    const maxAllowed = Math.max(ECONOMY.MIN_WAGER, balance || ECONOMY.MIN_WAGER);
     const clamped = Math.max(ECONOMY.MIN_WAGER, Math.min(Math.round(raw), maxAllowed));
     onChange(clamped);
   };

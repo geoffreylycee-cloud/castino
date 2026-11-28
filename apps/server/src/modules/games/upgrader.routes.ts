@@ -8,6 +8,7 @@ import {
   type UpgraderPlayResponse,
 } from '@castino/shared';
 import { prisma } from '../../lib/prisma.js';
+import { atomicDebit } from '../../lib/wallet.js';
 import { requireAuth } from '../../middlewares/auth.js';
 import { consumeFairnessNonce } from '../fairness/fairness.service.js';
 import { broadcastFeedEvent, emitBalanceUpdate } from '../../socket/hub.js';
@@ -172,10 +173,13 @@ upgraderRouter.post('/play', requireAuth, async (req, res) => {
       const payout = won ? targetItem.value : 0;
       const profit = payout - totalInputValue;
 
+      if (balanceAddCents > 0) {
+        await atomicDebit(tx, userId, balanceAddCents, false);
+      }
+
       const updatedUser = await tx.user.update({
         where: { id: userId },
         data: {
-          balance: { decrement: balanceAddCents },
           totalWagered: { increment: totalInputValue },
           totalWon: { increment: payout },
         },
