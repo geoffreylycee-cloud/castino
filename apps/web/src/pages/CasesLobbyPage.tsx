@@ -5,12 +5,13 @@ import { RARITIES, formatCredits, type CaseDTO } from '@castino/shared';
 import { apiFetch } from '../lib/api';
 
 const CATEGORIES = [
-  { key: 'all', label: 'Toutes (24)' },
+  { key: 'all', label: 'Toutes (30)' },
   { key: 'free-budget', label: 'Gratuit & Budget ($0–$4)' },
   { key: 'classic', label: 'Classiques ($6–$50)' },
   { key: 'premium', label: 'Premium ($75–$1K)' },
   { key: 'high-roller', label: 'High Roller ($2.5K–$25K)' },
   { key: 'whale', label: 'VIP Légende ($50K–$100K)' },
+  { key: 'billionaire', label: 'Ultra-VIP ($150K–$1M)' },
 ];
 
 const TIER_STYLES: Record<string, { glow: string; badge: string; border: string }> = {
@@ -38,6 +39,11 @@ const TIER_STYLES: Record<string, { glow: string; badge: string; border: string 
     glow: 'from-amber-400/30 via-[#212b2f] to-[#111e28]',
     badge: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
     border: 'hover:border-amber-400',
+  },
+  billionaire: {
+    glow: 'from-cyan-400/25 via-[#1c2338] to-[#111828]',
+    badge: 'bg-cyan-400/20 text-cyan-200 border-cyan-400/45',
+    border: 'hover:border-cyan-300',
   },
 };
 
@@ -73,8 +79,8 @@ export const CasesLobbyPage: React.FC = () => {
               <span>Caisses CS2 Officielles</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              24 caisses authentiques de <b className="text-[#00e701]">0 $ (Gratuit)</b> jusqu&apos;à{' '}
-              <b className="text-amber-400">100 000 $</b> · Skins, Couteaux &amp; Gants officiels Steam.
+              30 caisses authentiques de <b className="text-[#00e701]">0 $ (Gratuit)</b> jusqu&apos;à{' '}
+              <b className="text-cyan-300">1 000 000 $</b> · Skins, Couteaux &amp; Gants officiels Steam.
             </p>
           </div>
 
@@ -132,6 +138,7 @@ export const CasesLobbyPage: React.FC = () => {
             const uniqueRarities = Array.from(new Set((c.items || []).map((i) => i.item.rarity)));
             const isFree = c.price === 0;
             const isWhale = c.category === 'whale';
+            const isBillionaire = c.category === 'billionaire';
 
             return (
               <Link
@@ -145,8 +152,14 @@ export const CasesLobbyPage: React.FC = () => {
                     className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${tier.badge}`}
                   >
                     {isFree && <Gift className="w-3 h-3" />}
-                    {isWhale && <Crown className="w-3 h-3" />}
-                    {isFree ? 'Gratuit' : isWhale ? 'VIP Légende' : `${c.items?.length || 0} skins`}
+                    {(isWhale || isBillionaire) && <Crown className="w-3 h-3" />}
+                    {isFree
+                      ? 'Gratuit'
+                      : isBillionaire
+                      ? 'Ultra-VIP'
+                      : isWhale
+                      ? 'VIP Légende'
+                      : `${c.items?.length || 0} skins`}
                   </span>
                   <div className="flex items-center gap-1">
                     {uniqueRarities.map((r) => (
@@ -180,6 +193,8 @@ export const CasesLobbyPage: React.FC = () => {
                   className={`mt-4 w-full py-2.5 rounded-xl font-mono font-extrabold text-sm tabular-nums border transition ${
                     isFree
                       ? 'bg-[#00e701] text-[#071824] border-[#00e701] shadow-[0_0_16px_rgba(0,231,1,0.3)]'
+                      : isBillionaire
+                      ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 group-hover:bg-cyan-300 group-hover:text-[#071824]'
                       : isWhale
                       ? 'bg-amber-400/15 text-amber-300 border-amber-400/40 group-hover:bg-amber-400 group-hover:text-[#071824]'
                       : 'bg-[#0b141c] text-[#00e701] border-white/[0.08] group-hover:bg-[#00e701] group-hover:text-[#071824] group-hover:border-[#00e701]'

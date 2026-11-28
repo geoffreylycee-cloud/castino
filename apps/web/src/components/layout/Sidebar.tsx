@@ -26,7 +26,7 @@ import { useUIStore } from '../../stores/useUIStore';
 
 const mainLinks = [
   { to: '/', label: 'Accueil', icon: Home, end: true, color: 'text-white' },
-  { to: '/cases', label: 'Caisses CS2', icon: PackageOpen, badge: '24', color: 'text-amber-400' },
+  { to: '/cases', label: 'Caisses CS2', icon: PackageOpen, badge: '30', color: 'text-amber-400' },
   { to: '/battles', label: 'Case Battles', icon: Swords, badge: 'PVP', color: 'text-rose-400' },
   { to: '/upgrader', label: 'Upgrader', icon: Zap, color: 'text-purple-400' },
   { to: '/inventory', label: 'Inventaire', icon: Backpack, color: 'text-sky-400' },

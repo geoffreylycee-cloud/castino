@@ -31,7 +31,7 @@ interface TargetCaseSpec {
   displayName?: string;
   slug: string;
   price: number; // en centimes (100 = 1.00 $)
-  category: 'free-budget' | 'classic' | 'premium' | 'high-roller' | 'whale';
+  category: 'free-budget' | 'classic' | 'premium' | 'high-roller' | 'whale' | 'billionaire';
   sortOrder: number;
   description: string;
 }
@@ -239,6 +239,56 @@ const TARGET_CASES: TargetCaseSpec[] = [
     sortOrder: 24,
     description: 'La caisse légendaire à $100 000 : AWP Lightning Strike, AK-47 Case Hardened & Couteaux ★ à $1M+.',
   },
+
+  // === ULTRA-VIP / BILLIONAIRE ($150 000 à $1 000 000) ===
+  {
+    apiName: 'Huntsman Weapon Case',
+    slug: 'huntsman-weapon-case',
+    price: 15000000, // $150 000.00
+    category: 'billionaire',
+    sortOrder: 25,
+    description: 'Ultra-VIP $150K : AK-47 Vulcan, M4A4 Desert-Strike & Huntsman Knife Fade ★.',
+  },
+  {
+    apiName: 'Operation Breakout Weapon Case',
+    slug: 'operation-breakout-case',
+    price: 25000000, // $250 000.00
+    category: 'billionaire',
+    sortOrder: 26,
+    description: 'Ultra-VIP $250K : P90 Asiimov, M4A1-S Cyrex & Butterfly Knife Fade / Slaughter ★.',
+  },
+  {
+    apiName: 'Winter Offensive Weapon Case',
+    slug: 'winter-offensive-case',
+    price: 40000000, // $400 000.00
+    category: 'billionaire',
+    sortOrder: 27,
+    description: 'Ultra-VIP $400K : M4A4 Asiimov, AWP Redline & Karambit Crimson Web ★.',
+  },
+  {
+    apiName: 'Chroma Case',
+    slug: 'chroma-case',
+    price: 60000000, // $600 000.00
+    category: 'billionaire',
+    sortOrder: 28,
+    description: 'Ultra-VIP $600K : AWP Man-o’-war, M4A4 龍王 (Dragon King) & M9 Bayonet Doppler ★.',
+  },
+  {
+    apiName: 'Operation Phoenix Weapon Case',
+    slug: 'operation-phoenix-case',
+    price: 80000000, // $800 000.00
+    category: 'billionaire',
+    sortOrder: 29,
+    description: 'Ultra-VIP $800K : AWP Asiimov, AK-47 Redline & Couteaux Case Hardened ★.',
+  },
+  {
+    apiName: 'Operation Vanguard Weapon Case',
+    slug: 'operation-vanguard-case',
+    price: 100000000, // $1 000 000.00
+    category: 'billionaire',
+    sortOrder: 30,
+    description: 'La caisse ultime à 1 MILLION $ : AK-47 Wasteland Rebel, P2000 Fire Elemental & Couteaux ★ jusqu’à $15M !',
+  },
 ];
 
 function mapCsRarity(rarityName?: string): ItemRarity {
@@ -294,11 +344,11 @@ function computeSkinValue(casePrice: number, rarity: ItemRarity, indexInTier: nu
   }
 
   // Plafond sûr pour rester largement sous Int32 max ($21.4M)
-  return Math.min(raw, 250_000_000);
+  return Math.min(raw, 1_500_000_000);
 }
 
 async function main() {
-  console.log('🌐 Synchronisation des 24 vraies caisses CS2 ($0 à $100 000) depuis CSGO-API...');
+  console.log('🌐 Synchronisation des 30 vraies caisses CS2 ($0 à $1 000 000) depuis CSGO-API...');
   const res = await fetch(CSGO_API_CRATES_URL);
   if (!res.ok) {
     throw new Error(`Impossible de joindre CSGO-API (HTTP ${res.status})`);
