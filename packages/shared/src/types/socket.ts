@@ -2,6 +2,8 @@ import type { ItemRarity } from '../constants/rarities.js';
 import type {
   CaseBattleDTO,
   CaseBattleMode,
+  CoinflipRoomDTO,
+  CoinflipSide,
   CrashPlayerBetDTO,
   CrashSnapshotDTO,
   LiveRouletteBetDTO,
@@ -65,6 +67,10 @@ export interface ServerToClientEvents {
 
   // Chat Rain Automatique
   'rain:snapshot': (snapshot: RainSnapshotDTO) => void;
+
+  // Coinflip PvP
+  'coinflip:list': (rooms: CoinflipRoomDTO[]) => void;
+  'coinflip:update': (room: CoinflipRoomDTO) => void;
 }
 
 export interface ClientToServerEvents {
@@ -114,5 +120,20 @@ export interface ClientToServerEvents {
   'rain:tip': (
     payload: { amountCents: number },
     ack: (res: { ok: boolean; error?: string; newBalance?: number }) => void
+  ) => void;
+
+  // Coinflip PvP
+  'coinflip:request_list': () => void;
+  'coinflip:create': (
+    payload: { wager: number; side: CoinflipSide },
+    ack: (res: { ok: boolean; error?: string; roomId?: string; newBalance?: number }) => void
+  ) => void;
+  'coinflip:join': (
+    payload: { roomId: string },
+    ack: (res: { ok: boolean; error?: string; newBalance?: number }) => void
+  ) => void;
+  'coinflip:call_bot': (
+    payload: { roomId: string },
+    ack: (res: { ok: boolean; error?: string }) => void
   ) => void;
 }

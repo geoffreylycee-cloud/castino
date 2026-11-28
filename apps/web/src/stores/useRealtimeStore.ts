@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type {
   CaseBattleDTO,
   ChatMessageDTO,
+  CoinflipRoomDTO,
   CrashSnapshotDTO,
   LiveFeedEventDTO,
   LiveRouletteSnapshotDTO,
@@ -21,6 +22,7 @@ interface RealtimeState {
   rouletteSnapshot: LiveRouletteSnapshotDTO | null;
   rainSnapshot: RainSnapshotDTO | null;
   battles: CaseBattleDTO[];
+  coinflips: CoinflipRoomDTO[];
   initialized: boolean;
   bindSocketEvents: () => void;
 }
@@ -36,6 +38,7 @@ export const useRealtimeStore = create<RealtimeState>((set, get) => ({
   rouletteSnapshot: null,
   rainSnapshot: null,
   battles: [],
+  coinflips: [],
   initialized: false,
 
   bindSocketEvents: () => {
@@ -143,6 +146,18 @@ export const useRealtimeStore = create<RealtimeState>((set, get) => ({
       set({
         rainSnapshot,
         serverClockOffsetMs: rainSnapshot.serverNow - Date.now(),
+      })
+    );
+
+    socket.on('coinflip:list', (coinflips) => set({ coinflips }));
+    socket.on('coinflip:update', (room) =>
+      set((s) => {
+        const exists = s.coinflips.some((r) => r.id === room.id);
+        return {
+          coinflips: exists
+            ? s.coinflips.map((r) => (r.id === room.id ? room : r))
+            : [room, ...s.coinflips],
+        };
       })
     );
   },

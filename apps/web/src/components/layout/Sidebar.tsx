@@ -20,6 +20,8 @@ import {
   Zap,
   Swords,
   ShieldAlert,
+  Disc3,
+  Coins,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -43,6 +45,8 @@ const originalsLinks = [
   { to: '/games/roulette', label: 'Roulette', icon: CircleDot, badge: 'LIVE' },
   { to: '/games/keno', label: 'Keno', icon: LayoutGrid },
   { to: '/games/hilo', label: 'HiLo', icon: ArrowUpDown },
+  { to: '/games/wheel', label: 'Wheel', icon: Disc3 },
+  { to: '/games/coinflip', label: 'Coinflip PvP', icon: Coins, badge: 'PVP' },
 ];
 
 export const Sidebar: React.FC = () => {

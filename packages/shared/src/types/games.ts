@@ -1,4 +1,11 @@
-import type { KenoRisk, PlayingCard, PlinkoRisk, PlinkoRows } from '../fairness/rng.js';
+import type {
+  KenoRisk,
+  PlayingCard,
+  PlinkoRisk,
+  PlinkoRows,
+  WheelRisk,
+  WheelSegmentsCount,
+} from '../fairness/rng.js';
 import type { InventoryItemDTO, ItemDTO } from './models.js';
 
 // ================= CASE OPENING =================
@@ -332,6 +339,44 @@ export interface CaseBattleDTO {
   winnerSlotIndices: number[];
   totalPotValue: number;
   payoutPerWinner: number;
+  serverSeedHash: string;
+  serverSeed?: string;
+  createdAt: string;
+}
+
+// ================= WHEEL =================
+export interface WheelSpinResponse {
+  betId: string;
+  wager: number;
+  risk: WheelRisk;
+  segments: WheelSegmentsCount;
+  segmentIndex: number;
+  multiplier: number;
+  payout: number;
+  profit: number;
+  nonceUsed: number;
+  newBalance: number;
+}
+
+// ================= COINFLIP PVP =================
+export type CoinflipSide = 'HEADS' | 'TAILS';
+export type CoinflipStatus = 'WAITING' | 'FLIPPING' | 'FINISHED';
+
+export interface CoinflipRoomDTO {
+  id: string;
+  wager: number;
+  creatorUserId: string;
+  creatorUsername: string;
+  creatorSide: CoinflipSide;
+  opponentUserId: string | null;
+  opponentUsername: string | null;
+  opponentIsBot: boolean;
+  opponentSide: CoinflipSide;
+  status: CoinflipStatus;
+  winningSide: CoinflipSide | null;
+  winnerUserId: string | null;
+  winnerUsername: string | null;
+  payout: number;
   serverSeedHash: string;
   serverSeed?: string;
   createdAt: string;

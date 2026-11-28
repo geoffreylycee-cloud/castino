@@ -38,6 +38,8 @@ enum GameType {
   HILO
   UPGRADER
   CASE_BATTLE
+  WHEEL
+  COINFLIP
 }
 
 enum BetStatus {

@@ -12,7 +12,9 @@ export type GameType =
   | 'KENO'
   | 'HILO'
   | 'UPGRADER'
-  | 'CASE_BATTLE';
+  | 'CASE_BATTLE'
+  | 'WHEEL'
+  | 'COINFLIP';
 export type BetStatus = 'ACTIVE' | 'WON' | 'LOST';
 export type InventoryStatus = 'IN_INVENTORY' | 'SOLD';
 

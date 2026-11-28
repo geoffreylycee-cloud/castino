@@ -377,3 +377,45 @@ export function getHiLoOdds(currentRank: CardRank): {
   };
 }
 
+/**
+ * Wheel (Stake Originals : 10, 20, 30, 50 segments et 3 niveaux de risque)
+ */
+export type WheelRisk = 'LOW' | 'MEDIUM' | 'HIGH';
+export type WheelSegmentsCount = 10 | 20 | 30 | 50;
+
+export function getWheelMultipliers(segments: WheelSegmentsCount, risk: WheelRisk): number[] {
+  if (risk === 'HIGH') {
+    const jackpot = segments === 10 ? 9.9 : segments === 20 ? 19.8 : segments === 30 ? 29.7 : 49.5;
+    return Array.from({ length: segments }, (_, i) => (i === 0 ? jackpot : 0));
+  }
+
+  if (risk === 'MEDIUM') {
+    // 50% de segments perdants (0x), reste entre 1.5x, 2x, 3x, 5x
+    const pattern10 = [0, 1.5, 0, 2.0, 0, 1.5, 0, 3.0, 0, 1.9];
+    return Array.from({ length: segments }, (_, i) => pattern10[i % pattern10.length]);
+  }
+
+  // LOW : 80% de segments gagnants (1.2x, 1.5x)
+  const patternLow = [1.5, 1.2, 1.2, 0, 1.2, 1.5, 1.2, 1.2, 0, 1.2];
+  return Array.from({ length: segments }, (_, i) => patternLow[i % patternLow.length]);
+}
+
+export function getWheelSegmentColor(mult: number): string {
+  if (mult <= 0) return '#263846';
+  if (mult < 1.5) return '#38bdf8';
+  if (mult < 2) return '#00e701';
+  if (mult < 5) return '#eab308';
+  if (mult < 15) return '#a855f7';
+  return '#ef4444';
+}
+
+export function rollWheelSegment(
+  serverSeed: string,
+  clientSeed: string,
+  nonce: number,
+  segments: WheelSegmentsCount
+): number {
+  const [flt] = generateFloats(serverSeed, clientSeed, nonce, 1);
+  return Math.floor(flt * segments);
+}
+

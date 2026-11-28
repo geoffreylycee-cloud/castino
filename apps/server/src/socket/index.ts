@@ -11,6 +11,7 @@ import { ENV } from '../config/env.js';
 import { verifyToken } from '../lib/jwt.js';
 import { prisma } from '../lib/prisma.js';
 import { battlesEngine } from './battles.engine.js';
+import { coinflipEngine } from './coinflip.engine.js';
 import { crashEngine } from './crash.engine.js';
 import { rainEngine } from './rain.engine.js';
 import { rouletteEngine } from './roulette.engine.js';
@@ -115,6 +116,7 @@ export async function setupSocketServer(httpServer: HttpServer): Promise<void> {
     socket.emit('roulette:snapshot', rouletteEngine.getSnapshot());
     socket.emit('rain:snapshot', rainEngine.getSnapshot());
     socket.emit('battles:list', battlesEngine.getList());
+    socket.emit('coinflip:list', coinflipEngine.getList());
 
     const recentMessages = await prisma.chatMessage.findMany({
       orderBy: { createdAt: 'desc' },
@@ -228,6 +230,38 @@ export async function setupSocketServer(httpServer: HttpServer): Promise<void> {
         return;
       }
       const res = await rainEngine.tipRain(authUser.userId, payload.amountCents);
+      ack(res);
+    });
+
+    // === COINFLIP PVP ===
+    socket.on('coinflip:request_list', () => {
+      socket.emit('coinflip:list', coinflipEngine.getList());
+    });
+
+    socket.on('coinflip:create', async (payload, ack) => {
+      if (!authUser) {
+        ack({ ok: false, error: 'Connectez-vous pour créer un Coinflip.' });
+        return;
+      }
+      const res = await coinflipEngine.createRoom(authUser.userId, payload.wager, payload.side);
+      ack(res);
+    });
+
+    socket.on('coinflip:join', async (payload, ack) => {
+      if (!authUser) {
+        ack({ ok: false, error: 'Connectez-vous pour rejoindre un Coinflip.' });
+        return;
+      }
+      const res = await coinflipEngine.joinRoom(authUser.userId, payload.roomId);
+      ack(res);
+    });
+
+    socket.on('coinflip:call_bot', (payload, ack) => {
+      if (!authUser) {
+        ack({ ok: false, error: 'Non authentifié.' });
+        return;
+      }
+      const res = coinflipEngine.callBot(authUser.userId, payload.roomId);
       ack(res);
     });
 

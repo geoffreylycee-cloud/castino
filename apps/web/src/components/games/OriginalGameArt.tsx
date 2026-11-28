@@ -9,7 +9,9 @@ export type OriginalGameKey =
   | 'limbo'
   | 'roulette'
   | 'keno'
-  | 'hilo';
+  | 'hilo'
+  | 'wheel'
+  | 'coinflip';
 
 export const OriginalGameArt: React.FC<{ game: OriginalGameKey }> = ({ game }) => {
   switch (game) {
@@ -322,6 +324,51 @@ export const OriginalGameArt: React.FC<{ game: OriginalGameKey }> = ({ game }) =
           {/* Down Arrow */}
           <rect x="168" y="50" width="12" height="24" rx="2" fill="#38bdf8" />
           <polygon points="174,104 192,74 156,74" fill="#38bdf8" />
+        </svg>
+      );
+
+    case 'wheel':
+      return (
+        <svg viewBox="0 0 220 150" className="w-full h-full">
+          <defs>
+            <linearGradient id="wheelBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1e1b4b" />
+              <stop offset="100%" stopColor="#0f172a" />
+            </linearGradient>
+          </defs>
+          <rect width="220" height="150" fill="url(#wheelBg)" />
+          <circle cx="110" cy="78" r="52" fill="#0f1923" stroke="#334155" strokeWidth="4" />
+          <circle cx="110" cy="78" r="42" fill="none" stroke="#00e701" strokeWidth="13" strokeDasharray="34 220" transform="rotate(-90 110 78)" />
+          <circle cx="110" cy="78" r="42" fill="none" stroke="#eab308" strokeWidth="13" strokeDasharray="34 220" transform="rotate(-20 110 78)" />
+          <circle cx="110" cy="78" r="42" fill="none" stroke="#a855f7" strokeWidth="13" strokeDasharray="34 220" transform="rotate(50 110 78)" />
+          <circle cx="110" cy="78" r="42" fill="none" stroke="#38bdf8" strokeWidth="13" strokeDasharray="34 220" transform="rotate(120 110 78)" />
+          <circle cx="110" cy="78" r="42" fill="none" stroke="#ef4444" strokeWidth="13" strokeDasharray="24 220" transform="rotate(190 110 78)" />
+          <circle cx="110" cy="78" r="24" fill="#101e29" />
+          <polygon points="110,16 118,30 102,30" fill="#facc15" />
+          <text x="110" y="83" textAnchor="middle" fill="#ffffff" fontFamily="monospace" fontWeight="900" fontSize="13">
+            50×
+          </text>
+        </svg>
+      );
+
+    case 'coinflip':
+      return (
+        <svg viewBox="0 0 220 150" className="w-full h-full">
+          <defs>
+            <linearGradient id="cfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#092d1e" />
+              <stop offset="100%" stopColor="#2c1d06" />
+            </linearGradient>
+          </defs>
+          <rect width="220" height="150" fill="url(#cfBg)" />
+          <circle cx="82" cy="75" r="42" fill="#00e701" stroke="#bbf7d0" strokeWidth="4" />
+          <text x="82" y="87" textAnchor="middle" fill="#071824" fontFamily="sans-serif" fontWeight="900" fontSize="34">
+            P
+          </text>
+          <circle cx="138" cy="75" r="42" fill="#eab308" stroke="#fef08a" strokeWidth="4" />
+          <text x="138" y="87" textAnchor="middle" fill="#071824" fontFamily="sans-serif" fontWeight="900" fontSize="34">
+            F
+          </text>
         </svg>
       );
   }

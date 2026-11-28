@@ -18,6 +18,7 @@ import { minesRouter } from './modules/games/mines.routes.js';
 import { plinkoRouter } from './modules/games/plinko.routes.js';
 import { rouletteRouter } from './modules/games/roulette.routes.js';
 import { upgraderRouter } from './modules/games/upgrader.routes.js';
+import { wheelRouter } from './modules/games/wheel.routes.js';
 import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { leaderboardRouter } from './modules/leaderboard/leaderboard.routes.js';
 import { walletRouter } from './modules/wallet/wallet.routes.js';
@@ -55,6 +56,7 @@ async function bootstrap() {
   app.use('/api/games/keno', kenoRouter);
   app.use('/api/games/hilo', hiloRouter);
   app.use('/api/games/upgrader', upgraderRouter);
+  app.use('/api/games/wheel', wheelRouter);
   app.use('/api/leaderboard', leaderboardRouter);
   app.use('/api/admin', adminRouter);
 
