@@ -23,30 +23,39 @@ export const CrashPage: React.FC = () => {
     getSocket().emit('crash:request_snapshot');
   }, []);
 
-  // Boucle 60 FPS fluide synchronisée sur l'horloge serveur
+  // Mise à jour fluide synchronisée sur l'horloge serveur (sans saturer React à 60Hz)
   useEffect(() => {
-    let rafId = 0;
+    if (!crashSnapshot) return;
+
+    if (crashSnapshot.status === 'CRASHED') {
+      setDisplayMult(crashSnapshot.crashPoint ?? crashSnapshot.currentMultiplier);
+      return;
+    }
 
     const updateFrame = () => {
-      if (crashSnapshot) {
-        const estimatedServerNow = Date.now() + serverClockOffsetMs;
-        if (crashSnapshot.status === 'WAITING' && crashSnapshot.waitingEndsAt) {
-          const rem = Math.max(0, (crashSnapshot.waitingEndsAt - estimatedServerNow) / 1000);
-          setCountdownSec(rem);
-          setDisplayMult(1.0);
-        } else if (crashSnapshot.status === 'RUNNING' && crashSnapshot.startedAt) {
-          const elapsed = Math.max(0, estimatedServerNow - crashSnapshot.startedAt);
-          setDisplayMult(crashMultiplierAtElapsedMs(elapsed));
-        } else if (crashSnapshot.status === 'CRASHED') {
-          setDisplayMult(crashSnapshot.crashPoint ?? crashSnapshot.currentMultiplier);
-        }
+      const estimatedServerNow = Date.now() + serverClockOffsetMs;
+      if (crashSnapshot.status === 'WAITING' && crashSnapshot.waitingEndsAt) {
+        const rem = Math.max(0, (crashSnapshot.waitingEndsAt - estimatedServerNow) / 1000);
+        setCountdownSec(rem);
+        setDisplayMult(1.0);
+      } else if (crashSnapshot.status === 'RUNNING' && crashSnapshot.startedAt) {
+        const elapsed = Math.max(0, estimatedServerNow - crashSnapshot.startedAt);
+        setDisplayMult(crashMultiplierAtElapsedMs(elapsed));
       }
-      rafId = requestAnimationFrame(updateFrame);
     };
 
-    rafId = requestAnimationFrame(updateFrame);
-    return () => cancelAnimationFrame(rafId);
-  }, [crashSnapshot, serverClockOffsetMs]);
+    updateFrame();
+    const intervalMs = crashSnapshot.status === 'RUNNING' ? 50 : 100;
+    const id = setInterval(updateFrame, intervalMs);
+    return () => clearInterval(id);
+  }, [
+    crashSnapshot?.status,
+    crashSnapshot?.waitingEndsAt,
+    crashSnapshot?.startedAt,
+    crashSnapshot?.crashPoint,
+    crashSnapshot?.currentMultiplier,
+    serverClockOffsetMs,
+  ]);
 
   useEffect(() => {
     if (crashSnapshot?.status === 'CRASHED') {

@@ -79,24 +79,23 @@ export const RoulettePage: React.FC = () => {
     []
   );
 
-  // Compte à rebours fluide synchronisé sur l'horloge serveur
+  // Compte à rebours fluide (10 Hz pour éviter de re-rendre toute la grille 60x/s)
   useEffect(() => {
-    let rafId = 0;
-    const tick = () => {
-      if (rouletteSnapshot?.status === 'BETTING' && rouletteSnapshot.bettingEndsAt) {
-        const rem = Math.max(
-          0,
-          (rouletteSnapshot.bettingEndsAt - (Date.now() + serverClockOffsetMs)) / 1000
-        );
-        setCountdownSec(rem);
-      } else {
-        setCountdownSec(0);
-      }
-      rafId = requestAnimationFrame(tick);
+    if (rouletteSnapshot?.status !== 'BETTING' || !rouletteSnapshot.bettingEndsAt) {
+      setCountdownSec(0);
+      return;
+    }
+    const update = () => {
+      const rem = Math.max(
+        0,
+        (rouletteSnapshot.bettingEndsAt! - (Date.now() + serverClockOffsetMs)) / 1000
+      );
+      setCountdownSec(rem);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [rouletteSnapshot, serverClockOffsetMs]);
+    update();
+    const id = setInterval(update, 100);
+    return () => clearInterval(id);
+  }, [rouletteSnapshot?.status, rouletteSnapshot?.bettingEndsAt, serverClockOffsetMs]);
 
   // Déclenchement synchronisé du rouleau quand le serveur passe en SPINNING
   useEffect(() => {
