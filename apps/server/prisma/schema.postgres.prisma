@@ -40,6 +40,7 @@ enum GameType {
   CASE_BATTLE
   WHEEL
   COINFLIP
+  CHICKEN
 }
 
 enum BetStatus {

@@ -10,6 +10,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { casesRouter } from './modules/cases/cases.routes.js';
 import { fairnessRouter } from './modules/fairness/fairness.service.js';
 import { blackjackRouter } from './modules/games/blackjack.routes.js';
+import { chickenRouter } from './modules/games/chicken.routes.js';
 import { diceRouter } from './modules/games/dice.routes.js';
 import { hiloRouter } from './modules/games/hilo.routes.js';
 import { kenoRouter } from './modules/games/keno.routes.js';
@@ -57,6 +58,7 @@ async function bootstrap() {
   app.use('/api/games/hilo', hiloRouter);
   app.use('/api/games/upgrader', upgraderRouter);
   app.use('/api/games/wheel', wheelRouter);
+  app.use('/api/games/chicken', chickenRouter);
   app.use('/api/leaderboard', leaderboardRouter);
   app.use('/api/admin', adminRouter);
 

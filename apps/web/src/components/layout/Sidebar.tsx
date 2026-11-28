@@ -22,6 +22,7 @@ import {
   ShieldAlert,
   Disc3,
   Coins,
+  Footprints,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -47,6 +48,7 @@ const originalsLinks = [
   { to: '/games/hilo', label: 'HiLo', icon: ArrowUpDown },
   { to: '/games/wheel', label: 'Wheel', icon: Disc3 },
   { to: '/games/coinflip', label: 'Coinflip PvP', icon: Coins, badge: 'PVP' },
+  { to: '/games/chicken', label: 'Chicken Road', icon: Footprints, badge: 'NEW' },
 ];
 
 export const Sidebar: React.FC = () => {

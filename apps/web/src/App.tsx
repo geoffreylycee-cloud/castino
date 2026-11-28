@@ -16,6 +16,7 @@ import { KenoPage } from './pages/KenoPage';
 import { HiLoPage } from './pages/HiLoPage';
 import { WheelPage } from './pages/WheelPage';
 import { CoinflipPage } from './pages/CoinflipPage';
+import { ChickenPage } from './pages/ChickenPage';
 import { UpgraderPage } from './pages/UpgraderPage';
 import { BattlesLobbyPage } from './pages/BattlesLobbyPage';
 import { BattleRoomPage } from './pages/BattleRoomPage';
@@ -55,6 +56,7 @@ export const App: React.FC = () => {
           <Route path="/games/hilo" element={<HiLoPage />} />
           <Route path="/games/wheel" element={<WheelPage />} />
           <Route path="/games/coinflip" element={<CoinflipPage />} />
+          <Route path="/games/chicken" element={<ChickenPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

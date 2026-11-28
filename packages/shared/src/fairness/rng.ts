@@ -419,3 +419,47 @@ export function rollWheelSegment(
   return Math.floor(flt * segments);
 }
 
+/**
+ * Chicken Crossroad (Mission Uncrossable / Chicken Road)
+ */
+export type ChickenDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | 'DAREDEVIL';
+
+export const CHICKEN_CONFIG: Record<
+  ChickenDifficulty,
+  { label: string; lanes: number; crashProb: number; rtp: number }
+> = {
+  EASY: { label: 'Facile', lanes: 24, crashProb: 0.1, rtp: 0.98 },
+  MEDIUM: { label: 'Moyen', lanes: 20, crashProb: 0.2, rtp: 0.98 },
+  HARD: { label: 'Difficile', lanes: 18, crashProb: 1 / 3, rtp: 0.98 },
+  DAREDEVIL: { label: 'Extrême', lanes: 15, crashProb: 0.5, rtp: 0.98 },
+};
+
+export function getChickenMultipliers(difficulty: ChickenDifficulty): number[] {
+  const cfg = CHICKEN_CONFIG[difficulty];
+  const survival = 1 - cfg.crashProb;
+  const list: number[] = [];
+  for (let step = 1; step <= cfg.lanes; step++) {
+    const raw = cfg.rtp / Math.pow(survival, step);
+    const rounded = Math.floor(raw * 100) / 100;
+    list.push(Math.max(1.01, rounded));
+  }
+  return list;
+}
+
+export function generateChickenCrashLanes(
+  serverSeed: string,
+  clientSeed: string,
+  nonce: number,
+  difficulty: ChickenDifficulty
+): number[] {
+  const cfg = CHICKEN_CONFIG[difficulty];
+  const floats = generateFloats(serverSeed, clientSeed, nonce, cfg.lanes);
+  const crashLanes: number[] = [];
+  for (let i = 0; i < cfg.lanes; i++) {
+    if (floats[i] < cfg.crashProb) {
+      crashLanes.push(i + 1); // 1-indexed lane
+    }
+  }
+  return crashLanes;
+}
+

@@ -14,7 +14,8 @@ export type GameType =
   | 'UPGRADER'
   | 'CASE_BATTLE'
   | 'WHEEL'
-  | 'COINFLIP';
+  | 'COINFLIP'
+  | 'CHICKEN';
 export type BetStatus = 'ACTIVE' | 'WON' | 'LOST';
 export type InventoryStatus = 'IN_INVENTORY' | 'SOLD';
 

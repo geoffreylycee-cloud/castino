@@ -31,6 +31,7 @@ const ORIGINALS: {
   { key: 'hilo', to: '/games/hilo', name: 'HiLo', tag: 'SÉRIE', hoverRing: 'hover:border-teal-400' },
   { key: 'wheel', to: '/games/wheel', name: 'Wheel', tag: '50× MAX', hoverRing: 'hover:border-amber-400' },
   { key: 'coinflip', to: '/games/coinflip', name: 'Coinflip PvP', tag: '1v1', hoverRing: 'hover:border-[#00e701]' },
+  { key: 'chicken', to: '/games/chicken', name: 'Chicken Road', tag: 'ARCADE', hoverRing: 'hover:border-red-400' },
 ];
 
 export const HomePage: React.FC = () => {
@@ -158,7 +159,7 @@ export const HomePage: React.FC = () => {
             <span>CaSTIno Originals</span>
           </h2>
           <span className="text-xs font-bold text-[#7f93a4] uppercase tracking-wider">
-            11 Jeux · Provably Fair
+            12 Jeux · Provably Fair
           </span>
         </div>
 

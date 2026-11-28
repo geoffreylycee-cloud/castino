@@ -1,4 +1,5 @@
 import type {
+  ChickenDifficulty,
   KenoRisk,
   PlayingCard,
   PlinkoRisk,
@@ -344,6 +345,23 @@ export interface CaseBattleDTO {
   createdAt: string;
 }
 
+// ================= CHICKEN CROSSROAD =================
+export interface ChickenGameDTO {
+  betId: string;
+  wager: number;
+  difficulty: ChickenDifficulty;
+  totalLanes: number;
+  currentLane: number; // 0 = sur le trottoir de départ, 1..totalLanes = sur la route
+  multipliers: number[];
+  currentMultiplier: number;
+  nextMultiplier: number;
+  currentPayout: number;
+  status: 'ACTIVE' | 'WON' | 'LOST';
+  crashLanes?: number[]; // Révélé uniquement quand status !== 'ACTIVE'
+  hitLane?: number;
+  newBalance?: number;
+}
+
 // ================= WHEEL =================
 export interface WheelSpinResponse {
   betId: string;
@@ -380,4 +398,21 @@ export interface CoinflipRoomDTO {
   serverSeedHash: string;
   serverSeed?: string;
   createdAt: string;
+}
+
+// ================= CHICKEN CROSSROAD =================
+export interface ChickenGameDTO {
+  betId: string;
+  wager: number;
+  difficulty: ChickenDifficulty;
+  totalLanes: number;
+  currentLane: number; // 0 = sur le trottoir de départ, 1..totalLanes = sur la route
+  multipliers: number[];
+  currentMultiplier: number;
+  nextMultiplier: number;
+  currentPayout: number;
+  status: 'ACTIVE' | 'WON' | 'LOST';
+  crashLanes?: number[]; // Révélé uniquement quand status !== 'ACTIVE'
+  hitLane?: number;
+  newBalance?: number;
 }

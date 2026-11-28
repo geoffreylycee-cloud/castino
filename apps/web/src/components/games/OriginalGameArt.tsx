@@ -11,7 +11,8 @@ export type OriginalGameKey =
   | 'keno'
   | 'hilo'
   | 'wheel'
-  | 'coinflip';
+  | 'coinflip'
+  | 'chicken';
 
 export const OriginalGameArt: React.FC<{ game: OriginalGameKey }> = ({ game }) => {
   switch (game) {
@@ -369,6 +370,35 @@ export const OriginalGameArt: React.FC<{ game: OriginalGameKey }> = ({ game }) =
           <text x="138" y="87" textAnchor="middle" fill="#071824" fontFamily="sans-serif" fontWeight="900" fontSize="34">
             F
           </text>
+        </svg>
+      );
+
+    case 'chicken':
+      return (
+        <svg viewBox="0 0 220 150" className="w-full h-full">
+          <defs>
+            <linearGradient id="chkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1e2430" />
+              <stop offset="100%" stopColor="#11161f" />
+            </linearGradient>
+          </defs>
+          <rect width="220" height="150" fill="url(#chkBg)" />
+          {/* Road lines */}
+          <line x1="70" y1="0" x2="70" y2="150" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="3" strokeDasharray="10 10" />
+          <line x1="150" y1="0" x2="150" y2="150" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="3" strokeDasharray="10 10" />
+          {/* Multiplier manhole */}
+          <circle cx="110" cy="112" r="22" fill="#00e701" stroke="#bbf7d0" strokeWidth="2.5" />
+          <text x="110" y="117" textAnchor="middle" fill="#071824" fontFamily="monospace" fontWeight="900" fontSize="12">
+            3.92×
+          </text>
+          {/* Cute Chicken */}
+          <ellipse cx="110" cy="64" rx="22" ry="19" fill="#ffffff" />
+          <path d="M104 38 C103 30, 111 29, 113 36 C116 29, 124 32, 121 40 Z" fill="#ef4444" />
+          <polygon points="128,48 140,52 128,56" fill="#f59e0b" />
+          <circle cx="121" cy="47" r="3.5" fill="#0f172a" />
+          {/* Speeding car */}
+          <rect x="166" y="34" width="34" height="64" rx="10" fill="#ef4444" />
+          <rect x="171" y="48" width="24" height="32" rx="5" fill="#1e293b" />
         </svg>
       );
   }
